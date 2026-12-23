@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 
 <head>
@@ -19171,7 +19171,7 @@
 									<line x1="12" y1="17" x2="12" y2="17.01" />
 								</svg>怎么改?</button>
 						</div>
-						<input type="text" id="nodeUUID" title="用于节点验证的UUID 仅可通过 'UUID'环境变量 进行修改" readonly>
+						<input type="text" id="nodeUUID" title="用于节点验证的 UUID；修改后点击保存配置，再点击保存 Profile 生效" autocomplete="off" spellcheck="false" oninput="markModified('config')">
 					</div>
 
 					<div class="form-group">
@@ -34337,6 +34337,13 @@
 		}
 
 		async function saveConfig() {
+			const uuidInputValue = document.getElementById('nodeUUID').value.trim().toLowerCase();
+			const uuidV4Pattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+			if (!uuidV4Pattern.test(uuidInputValue)) {
+				showToast('UUID 格式无效，必须为标准 UUID v4', 'error');
+				return;
+			}
+			currentConfig.UUID = uuidInputValue;
 			currentConfig.优选订阅生成.SUBNAME = document.getElementById('subName').value;
 			currentConfig.协议类型 = document.getElementById('protocol').value;
 			const ssMethodSelect = document.getElementById('ssMethod');
@@ -36151,13 +36158,7 @@
 		}
 
 		function initNodeUUIDEasterEgg() {
-			const nodeUUIDInput = document.getElementById('nodeUUID');
-			if (!nodeUUIDInput) {
-				return;
-			}
-			nodeUUIDInput.addEventListener('click', () => {
-				copyNodeUUIDValue(nodeUUIDInput);
-			});
+			// UUID 输入框现在允许编辑，不再绑定点击即复制，避免干扰光标定位和文本修改。
 		}
 		// 日志类型翻译
 		function translateLogType(type, ua = '') {
